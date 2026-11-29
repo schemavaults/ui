@@ -79,6 +79,35 @@ module.exports = [
     },
   },
 
+  // A2UI import boundary. The `@a2ui/*` packages are optional peer
+  // dependencies of the `@schemavaults/ui/a2ui` entry point in src/a2ui/.
+  // Nothing else may import them, or anything in src/a2ui/, so apps that never
+  // import `@schemavaults/ui/a2ui` don't need them installed, and src/a2ui/
+  // can later move to its own package by moving the folder.
+  {
+    files: ["src/**/*.{ts,tsx,js,jsx}"],
+    ignores: ["src/a2ui/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@a2ui/*"],
+              message:
+                "The @a2ui/* packages are optional peer dependencies: only code in src/a2ui/ may import them.",
+            },
+            {
+              regex: "(^|/)a2ui(/|$)",
+              message:
+                "src/a2ui/ may import the rest of the package, but nothing outside it may import src/a2ui/.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Ignore patterns
   {
     ignores: ["dist/**", "node_modules/**", "*.config.js"],

@@ -73,6 +73,7 @@ bun run build:storybook && bun run test-storybook:ci
 - **`src/components/hoc/`** - Higher-order components
 - **`src/providers/`** - React context providers (BrightnessThemeProvider, LazyFramerMotionProvider)
 - **`src/lib/utils.ts`** - The `cn()` utility combining clsx and tailwind-merge
+- **`src/a2ui/`** - The separate `@schemavaults/ui/a2ui` entry point for agent-generated UI (see "A2UI entry point" below). Not exported from `src/index.ts`
 
 ### Component Pattern
 
@@ -144,6 +145,31 @@ the old id and update every link.
 - **react-hook-form** - Form state management
 - **@tanstack/react-table** - Data table functionality
 - **class-variance-authority** - Component variant definitions
+- **@a2ui/web_core**, **@a2ui/react** - Optional peers, used only by the `@schemavaults/ui/a2ui` entry point
+
+### A2UI entry point (`src/a2ui/`)
+
+`@schemavaults/ui/a2ui` renders agent-generated UI sent over Google's
+[A2UI](https://a2ui.org) protocol (v1.0 only) with SchemaVaults components. It
+builds on the official `@a2ui/web_core` and `@a2ui/react` packages. They are
+*optional* peer dependencies (`peerDependenciesMeta`), so apps that never
+import `@schemavaults/ui/a2ui` don't install them. They're pinned to exact
+versions like the React peers; bump the devDependency and the peer together.
+
+That only works while imports go one way. The "A2UI import boundary" block in
+`eslint.config.cjs` enforces it:
+
+- Only code in `src/a2ui/` may import `@a2ui/*`.
+- `src/a2ui/` may import the rest of the package, but nothing outside it may
+  import `src/a2ui/`. Never re-export it from `src/index.ts`.
+
+The entry point is published through the `./a2ui` and `./a2ui/*` entries of
+the `exports` map in `package.json`.
+
+A2UI needs zod 3 (`@a2ui/web_core` depends on `zod@^3.25.76`). The
+`zod@3.25.76` devDependency keeps the root `zod` on that version, which is
+also the one `Form.stories.tsx` uses. Don't move it to zod 4 while
+`@a2ui/web_core` is on zod 3.
 
 ### Build Configuration
 
