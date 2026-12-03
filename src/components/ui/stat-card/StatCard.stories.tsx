@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactElement } from "react";
+import { expect, within } from "storybook/test";
 import {
   Activity,
   CreditCard,
@@ -27,6 +28,7 @@ import {
   type StatCardTrendIntent,
   type StatCardVariantId,
 } from "./stat-card";
+import ThemedPageBackground from "../themed-page-background/themed-page-background";
 
 interface StatCardExampleProps {
   variant?: StatCardVariantId;
@@ -363,5 +365,115 @@ export const DashboardExample: StoryObj = {
   render: () => <DashboardGrid />,
   parameters: {
     layout: "padded",
+  },
+};
+
+const themedPageExamples: Record<
+  StatCardVariantId,
+  { label: string; value: string; description: string }
+> = {
+  default: {
+    label: "Total users",
+    value: "44",
+    description: "All registered user accounts.",
+  },
+  muted: {
+    label: "Schemas published",
+    value: "342",
+    description: "Last published 4 hours ago.",
+  },
+  primary: {
+    label: "Monthly revenue",
+    value: "$48,920",
+    description: "Subscription + usage.",
+  },
+  warning: {
+    label: "Expiring API keys",
+    value: "14",
+    description: "Within the next 7 days.",
+  },
+  destructive: {
+    label: "Disabled",
+    value: "3",
+    description: "Accounts blocked from signing in.",
+  },
+};
+
+function StatCardsOnThemedPageBackground(): ReactElement {
+  return (
+    // `min-h-screen` goes on the content rather than `backgroundClassName`:
+    // the content's classes go through `cn()`, so it reliably replaces the
+    // component's own `min-h-full`, and the background (with its gradient)
+    // grows to wrap it. The gradient then fills the whole canvas.
+    <ThemedPageBackground className="min-h-screen p-6">
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: 16,
+        }}
+      >
+        {statCardVariantIds.map((variant: StatCardVariantId): ReactElement => {
+          const example = themedPageExamples[variant];
+          return (
+            <StatCard
+              key={variant}
+              variant={variant}
+              data-testid={`stat-card-${variant}`}
+            >
+              <StatCardHeader>
+                <StatCardLabel>{example.label}</StatCardLabel>
+                <StatCardIcon variant={variant}>
+                  {iconForVariant(variant)}
+                </StatCardIcon>
+              </StatCardHeader>
+              <StatCardValue>{example.value}</StatCardValue>
+              <StatCardDescription>{example.description}</StatCardDescription>
+            </StatCard>
+          );
+        })}
+      </div>
+    </ThemedPageBackground>
+  );
+}
+
+export const OnThemedPageBackground: StoryObj = {
+  render: () => <StatCardsOnThemedPageBackground />,
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      // The story fills its viewport, so on the docs page it gets an iframe
+      // of its own instead of taking up a whole screen's height.
+      story: { inline: false, iframeHeight: 480 },
+      description: {
+        story:
+          "Every variant is an opaque card. The tinted variants lay their tint over the card surface rather than replacing it, so a colourful page behind them — such as a `ThemedPageContainer` in a white-label deployment's brand colours — never shows through.",
+      },
+    },
+  },
+  play: async ({ canvasElement }): Promise<void> => {
+    const canvas = within(canvasElement);
+    const cardSurface: string = getComputedStyle(
+      canvas.getByTestId("stat-card-default"),
+    ).backgroundColor;
+    // The reference itself must be opaque, or every card matching it would
+    // prove nothing.
+    await expect(cardSurface).toMatch(/^rgb\(/);
+
+    for (const variant of statCardVariantIds) {
+      const style: CSSStyleDeclaration = getComputedStyle(
+        canvas.getByTestId(`stat-card-${variant}`),
+      );
+      // Prefixed with the variant so a failure names the card it is about.
+      await expect(`${variant}: ${style.backgroundColor}`).toBe(
+        `${variant}: ${cardSurface}`,
+      );
+      if (variant !== "default") {
+        // The tint is a layer over the card surface, not a replacement for it.
+        await expect(`${variant}: ${style.backgroundImage}`).not.toBe(
+          `${variant}: none`,
+        );
+      }
+    }
   },
 };
