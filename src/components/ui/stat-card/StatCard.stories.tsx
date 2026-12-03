@@ -401,7 +401,11 @@ const themedPageExamples: Record<
 
 function StatCardsOnThemedPageBackground(): ReactElement {
   return (
-    <ThemedPageBackground className="p-6">
+    // `min-h-screen` goes on the content rather than `backgroundClassName`:
+    // the content's classes go through `cn()`, so it reliably replaces the
+    // component's own `min-h-full`, and the background (with its gradient)
+    // grows to wrap it. The gradient then fills the whole canvas.
+    <ThemedPageBackground className="min-h-screen p-6">
       <div
         style={{
           display: "grid",
@@ -438,6 +442,9 @@ export const OnThemedPageBackground: StoryObj = {
   parameters: {
     layout: "fullscreen",
     docs: {
+      // The story fills its viewport, so on the docs page it gets an iframe
+      // of its own instead of taking up a whole screen's height.
+      story: { inline: false, iframeHeight: 480 },
       description: {
         story:
           "Every variant is an opaque card. The tinted variants lay their tint over the card surface rather than replacing it, so a colourful page behind them — such as a `ThemedPageContainer` in a white-label deployment's brand colours — never shows through.",
