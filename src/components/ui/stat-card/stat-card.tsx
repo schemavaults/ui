@@ -20,19 +20,31 @@ export const statCardSizeIds = ["sm", "md", "lg"] as const satisfies string[];
 
 export type StatCardSizeId = (typeof statCardSizeIds)[number];
 
+/**
+ * The tint of a tinted variant, as a background-image layer over the card
+ * surface: a flat gradient whose two stops (`from-*` and `to-*`, which go
+ * through the theme's colours) are the same translucent colour.
+ *
+ * Every variant paints the opaque card surface. A card whose only background
+ * is a translucent tint lets whatever is behind it show through, and on a
+ * colourful page — a `ThemedPageContainer` in a deployment's brand colours —
+ * it all but disappears.
+ *
+ * This is not `bg-gradient-to-b`: tailwind-merge reads that as a background
+ * colour, and `cn()` would drop `bg-card` in its favour.
+ */
+const statCardTint = "bg-[linear-gradient(var(--tw-gradient-stops))]";
+
 const statCardVariants = cva(
-  "relative flex w-full flex-col rounded-lg border shadow-sm transition-colors",
+  "relative flex w-full flex-col rounded-lg border bg-card text-card-foreground shadow-sm transition-colors",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground border-border",
-        muted: "bg-muted/40 text-foreground border-border",
-        primary:
-          "bg-primary/5 text-foreground border-primary/30 dark:bg-primary/10",
-        destructive:
-          "bg-destructive/5 text-foreground border-destructive/40 dark:border-destructive",
-        warning:
-          "bg-warning/5 text-foreground border-warning/40 dark:border-warning",
+        default: "border-border",
+        muted: `${statCardTint} from-muted/40 to-muted/40 border-border`,
+        primary: `${statCardTint} from-primary/5 to-primary/5 border-primary/30 dark:from-primary/10 dark:to-primary/10`,
+        destructive: `${statCardTint} from-destructive/5 to-destructive/5 border-destructive/40 dark:border-destructive`,
+        warning: `${statCardTint} from-warning/5 to-warning/5 border-warning/40 dark:border-warning`,
       } satisfies Record<StatCardVariantId, string>,
       size: {
         sm: "gap-1 p-3",
