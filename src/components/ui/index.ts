@@ -407,3 +407,6 @@ export type * from "./permission-matrix";
 
 export * from "./cron-schedule";
 export type * from "./cron-schedule";
+
+export * from "./diff-stat";
+export type * from "./diff-stat";
