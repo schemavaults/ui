@@ -148,11 +148,20 @@ function AgentChatMessages({
       className={cn("relative h-full w-full overflow-hidden", className)}
       {...props}
     >
+      {/*
+       * Radix wraps the viewport's children in a `display: table` div so
+       * content can grow wide enough to scroll sideways. A table is at least
+       * as wide as its widest unbreakable run, so one long URL, path or hash
+       * in a message widens the whole transcript past the viewport, which
+       * clips the right side of every message (`overflow-x: hidden`). The
+       * transcript only scrolls vertically: make the wrapper a block, as wide
+       * as the viewport, so messages wrap to fit it.
+       */}
       <ScrollAreaPrimitive.Viewport
         ref={viewportRef}
         onScroll={handleScroll}
         data-slot="agent-chat-messages-viewport"
-        className="h-full w-full focus-visible:outline-none"
+        className="h-full w-full focus-visible:outline-none [&>div]:!block"
       >
         <LazyMotion features={domAnimation} strict>
           <div

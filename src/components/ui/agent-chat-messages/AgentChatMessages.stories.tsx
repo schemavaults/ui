@@ -308,6 +308,81 @@ export const BubbleWidths: StoryObj<typeof BubbleWidthExample> = {
 };
 
 /* -------------------------------------------------------------- */
+/* Long unbroken text in a narrow transcript                      */
+/* -------------------------------------------------------------- */
+
+/** About as wide as a chat-widget dialog's transcript. */
+const NARROW_CHAT_WIDTH = 360;
+const LONG_URL =
+  "https://github.com/schemavaults/ui/blob/main/src/components/ui/agent-chat-messages/agent-chat-messages.tsx?plain=1&line=120-180";
+const LONG_HASH =
+  "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a089f86d081884c7d659a2feaa0c55ad015";
+
+function LongUnbrokenTextExample(): ReactElement {
+  return (
+    <div
+      className="h-[480px] rounded-lg border bg-background"
+      style={{ width: NARROW_CHAT_WIDTH }}
+    >
+      <AgentChatMessages>
+        <AgentChatBubble
+          key="short"
+          from="user"
+          bubbleClassName={BUBBLE_PROBE_CLASS}
+        >
+          Where did the build go?
+        </AgentChatBubble>
+        <AgentChatBubble
+          key="url"
+          from="user"
+          bubbleClassName={BUBBLE_PROBE_CLASS}
+        >
+          {`See ${LONG_URL} for the details. Some more prose follows, so the message wraps across several lines.`}
+        </AgentChatBubble>
+        <AgentChatBubble
+          key="hash"
+          from="assistant"
+          bubbleClassName={BUBBLE_PROBE_CLASS}
+        >
+          {`The image was pushed as ${LONG_HASH}, and the tag now points at it.`}
+        </AgentChatBubble>
+      </AgentChatMessages>
+    </div>
+  );
+}
+
+/**
+ * Regression coverage: a long URL, path or hash cannot widen the transcript.
+ * The messages sit in a Radix `ScrollArea`, whose `display: table` content
+ * wrapper grows to fit the widest unbreakable run, so in a narrow transcript
+ * (a chat-widget dialog) one such message pushed every message's right side
+ * out of view. Every message must wrap inside the transcript instead.
+ */
+export const LongUnbrokenText: StoryObj<typeof LongUnbrokenTextExample> = {
+  render: (): ReactElement => <LongUnbrokenTextExample />,
+  play: async ({ canvasElement }): Promise<void> => {
+    const viewport = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="agent-chat-messages-viewport"]',
+    );
+    if (!viewport) throw new Error("No chat viewport found");
+    const bounds = viewport.getBoundingClientRect();
+
+    // Nothing to scroll (or clip) sideways.
+    expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
+
+    const bubbles = Array.from(
+      viewport.querySelectorAll<HTMLElement>(`.${BUBBLE_PROBE_CLASS}`),
+    );
+    expect(bubbles).toHaveLength(3);
+    for (const bubble of bubbles) {
+      const rect = bubble.getBoundingClientRect();
+      expect(rect.left).toBeGreaterThanOrEqual(bounds.left);
+      expect(rect.right).toBeLessThanOrEqual(bounds.right);
+    }
+  },
+};
+
+/* -------------------------------------------------------------- */
 /* Auto-scroll demo                                               */
 /* -------------------------------------------------------------- */
 
