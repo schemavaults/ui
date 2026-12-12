@@ -315,6 +315,9 @@ export type * from "./scatter-plot";
 export * from "./histogram";
 export type * from "./histogram";
 
+export * from "./box-plot";
+export type * from "./box-plot";
+
 export * from "./bar-list";
 export type * from "./bar-list";
 
