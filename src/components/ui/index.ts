@@ -413,3 +413,6 @@ export type * from "./cron-schedule";
 
 export * from "./diff-stat";
 export type * from "./diff-stat";
+
+export * from "./expandable-text";
+export type * from "./expandable-text";
