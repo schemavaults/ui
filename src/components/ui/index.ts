@@ -416,3 +416,6 @@ export type * from "./diff-stat";
 
 export * from "./expandable-text";
 export type * from "./expandable-text";
+
+export * from "./table-of-contents";
+export type * from "./table-of-contents";
