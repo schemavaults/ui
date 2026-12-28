@@ -160,7 +160,8 @@ function TableOfContents({
       } else {
         const top =
           target.getBoundingClientRect().top -
-          root.getBoundingClientRect().top +
+          root.getBoundingClientRect().top -
+          root.clientTop +
           root.scrollTop -
           offset;
         root.scrollTo({ top, behavior });

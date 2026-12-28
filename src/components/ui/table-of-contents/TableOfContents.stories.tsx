@@ -146,7 +146,9 @@ export const Default: Story = {
     await expect(links).toHaveLength(ITEMS.length);
 
     // Before scrolling, the first section is current.
-    await expect(links[0]).toHaveAttribute("aria-current", "location");
+    await waitFor(() =>
+      expect(links[0]).toHaveAttribute("aria-current", "location"),
+    );
 
     // Clicking an entry scrolls its heading to the top and makes it current.
     const webhooks = within(nav).getByRole("link", { name: "Webhooks" });
@@ -228,14 +230,19 @@ export const WithStickyHeader: Story = {
         const top =
           heading.getBoundingClientRect().top -
           article.getBoundingClientRect().top;
-        // The 1px article border shifts things slightly; allow a few px.
-        expect(Math.abs(top - STICKY_HEADER_PX)).toBeLessThanOrEqual(3);
+        // The article's 1px border sits above the scrollport.
+        expect(
+          Math.abs(top - article.clientTop - STICKY_HEADER_PX),
+        ).toBeLessThanOrEqual(2);
       },
       { timeout: 3000 },
     );
-    await expect(
-      canvas.getByRole("link", { name: "Creating a vault" }),
-    ).toHaveAttribute("aria-current", "location");
+    // The scroll-spy updates on the next animation frame after scrolling.
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("link", { name: "Creating a vault" }),
+      ).toHaveAttribute("aria-current", "location"),
+    );
   },
 };
 

@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useState, type RefObject } from "react";
+
+/** How far (px) below the offset line a heading may sit and still count. */
+const ACTIVE_TOLERANCE_PX = 4;
 
 export interface UseActiveHeadingOptions {
   /**
@@ -33,7 +36,10 @@ export function computeActiveHeadingId(
 ): string | undefined {
   if (ids.length === 0 || typeof document === "undefined") return undefined;
 
-  const rootTop = root === null ? 0 : root.getBoundingClientRect().top;
+  // Measure from the top of the root's scrollport (inside its border), which
+  // is where content scrolled with `scrollTop` actually lines up.
+  const rootTop =
+    root === null ? 0 : root.getBoundingClientRect().top + root.clientTop;
   const scrollTop = root === null ? window.scrollY : root.scrollTop;
   const scrollHeight =
     root === null ? document.documentElement.scrollHeight : root.scrollHeight;
@@ -54,8 +60,9 @@ export function computeActiveHeadingId(
     const el = document.getElementById(id);
     if (el === null) continue;
     const top = el.getBoundingClientRect().top - rootTop;
-    // +1px tolerance so a heading scrolled exactly to the offset counts.
-    if (top <= offset + 1) active = id;
+    // Small tolerance so a heading scrolled to the offset counts even when
+    // layout lands it on a fractional pixel.
+    if (top <= offset + ACTIVE_TOLERANCE_PX) active = id;
     else break;
   }
   return active;
@@ -72,7 +79,9 @@ export function useActiveHeading(
   const [activeId, setActiveId] = useState<string | undefined>(undefined);
   const idsKey = ids.join("\u0000");
 
-  useEffect((): (() => void) | undefined => {
+  // A layout effect so the first measurement lands before paint: the list
+  // never flashes with nothing highlighted.
+  useLayoutEffect((): (() => void) | undefined => {
     if (disabled || typeof window === "undefined") return undefined;
     const root = scrollContainerRef?.current ?? null;
     const idList = idsKey === "" ? [] : idsKey.split("\u0000");
