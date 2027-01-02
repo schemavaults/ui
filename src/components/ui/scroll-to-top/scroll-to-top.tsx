@@ -47,17 +47,20 @@ const scrollToTopVariants = cva(
   "group/scroll-to-top inline-flex items-center justify-center gap-2 rounded-full font-medium shadow-lg ring-offset-background transition-[background-color,border-color,color,box-shadow,opacity,transform] hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none z-40",
   {
     variants: {
+      // The button floats over page content, so the filled variants' hover
+      // colours are mixed with the page background rather than given an opacity
+      // (`hover:bg-primary/90`), which would let the text beneath show through.
       variant: {
         primary:
-          "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/25",
+          "bg-primary text-primary-foreground hover:bg-[color:color-mix(in_srgb,hsl(var(--primary))_90%,hsl(var(--background)))] shadow-primary/25",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-secondary/25",
+          "bg-secondary text-secondary-foreground hover:bg-[color:color-mix(in_srgb,hsl(var(--secondary))_80%,hsl(var(--background)))] shadow-secondary/25",
         outline:
           "border border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
         ghost:
           "bg-background/70 text-foreground backdrop-blur-md border border-border/50 hover:bg-accent hover:text-accent-foreground",
         brand:
-          "bg-schemavaults-brand-blue text-primary-foreground hover:bg-schemavaults-brand-blue/90 shadow-schemavaults-brand-blue/30",
+          "bg-schemavaults-brand-blue text-primary-foreground hover:bg-[color:color-mix(in_srgb,var(--schemavaults-brand-blue)_90%,hsl(var(--background)))] shadow-schemavaults-brand-blue/30",
       } satisfies Record<ScrollToTopVariantId, string>,
       size: {
         sm: "h-10 w-10 text-sm [&_svg]:size-4",
